@@ -1,0 +1,992 @@
+    <!DOCTYPE html>
+    <html lang="ru" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Napoli Express — Доставка итальянской пиццы</title>
+        <!-- Swiper CSS -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+        <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            pizzaRed: '#E63946',
+                            pizzaDark: '#12100E',
+                            pizzaCard: '#1C1815',
+                            pizzaGold: '#F4A261',
+                        }
+                    }
+                }
+            }
+        </script>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+            body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* Базовое состояние для всех элементов */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+
+        /* Состояние, когда элемент виден */
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+
+    </head>
+    <body class="bg-pizzaDark text-gray-100 flex flex-col min-h-screen selection:bg-pizzaRed selection:text-white">
+
+        <!-- НАВИГАЦИЯ -->
+        <header class="header sticky top-0 z-50 bg-pizzaDark/95 backdrop-blur-md border-b border-gray-800/80">
+            <div class="header__container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+                <div class="header__logo flex items-center space-x-3 cursor-pointer" onclick="switchPage('home')">
+                    <div class="w-11 h-11 bg-pizzaRed rounded flex items-center justify-center font-extrabold text-2xl shadow-lg shadow-pizzaRed/30">🍕</div>
+                    <span class="text-2xl font-extrabold tracking-wider text-white">NAPOLI <span class="text-pizzaRed">EXPRESS</span></span>
+                </div>
+                
+                <nav class="header__nav hidden md:flex items-center space-x-2 font-medium">
+                    <button onclick="switchPage('home')" id="nav-home" class="nav-btn px-4 py-2 rounded text-pizzaGold bg-gray-800/80 transition">Главная</button>
+                    <button onclick="switchPage('menu')" id="nav-menu" class="nav-btn px-4 py-2 rounded text-gray-300 hover:text-white hover:bg-gray-800/40 transition">Меню</button>
+                    <button onclick="switchPage('about')" id="nav-about" class="nav-btn px-4 py-2 rounded text-gray-300 hover:text-white hover:bg-gray-800/40 transition">О нас</button>
+                    <button onclick="switchPage('delivery')" id="nav-delivery" class="nav-btn px-4 py-2 rounded text-gray-300 hover:text-white hover:bg-gray-800/40 transition">Доставка</button>
+                    <button onclick="switchPage('contacts')" id="nav-contacts" class="nav-btn px-4 py-2 rounded text-gray-300 hover:text-white hover:bg-gray-800/40 transition">Контакты</button>
+                </nav>
+
+                <button onclick="openCart()" class="header__cart-btn relative bg-pizzaRed hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded shadow-lg shadow-pizzaRed/20 transition flex items-center space-x-2">
+                    <span>🛒 Корзина</span>
+                    <span id="cart-badge" class="bg-white text-pizzaRed text-xs font-extrabold px-2 py-0.5 rounded-full hidden">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ (5 СТРАНИЦ) -->
+        <main class="main-content flex-grow">
+
+            <!-- 1. ГЛАВНАЯ -->
+            <section id="page-home" class="page-section home-section">
+                <div class="home-hero relative overflow-hidden bg-gradient-to-b from-gray-900 to-pizzaDark py-20 lg:py-32 border-b border-gray-800">
+
+                    <div class="home-hero__content relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="space-y-6">
+                            <span class="inline-block bg-pizzaRed/10 text-pizzaRed text-sm font-bold px-3.5 py-1.5 rounded border border-pizzaRed/20">🔥 Настоящая дровяная печь</span>
+                            <h1 class="home-hero__title text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">Горячая пицца <span class="text-pizzaRed">за 45 минут</span> у вашей двери</h1>
+                            <p class="home-hero__desc text-lg text-gray-400 max-w-xl">Идеальное тесто на закваске, сочные томаты Сан-Марцано и тягучий моцарелла. Попробуйте вкус настоящего Неаполя по доступным ценам.</p>
+                            <div class="flex flex-wrap gap-4 pt-4">
+                                <button onclick="switchPage('menu')" class="bg-pizzaRed hover:bg-red-700 text-white font-bold px-8 py-4 rounded shadow-xl shadow-pizzaRed/30 transition transform active:scale-95">Смотреть меню</button>
+                                <button onclick="switchPage('delivery')" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold px-8 py-4 rounded border border-gray-700 transition">Условия доставки</button>
+                            </div>
+                        </div>
+                        <div class="home-hero__image relative">
+                            <div class="absolute -inset-1 bg-gradient-to-r from-pizzaRed to-pizzaGold rounded blur-xl opacity-30 z-0"></div>
+                            <img src="images/пицца 66.png" alt="Пицца" class="relative z-10 rounded shadow-2xl border border-gray-800 w-full object-cover h-[420px]">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Информационный блок преимущества -->
+                <div class="home-features max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <h2 class="text-3xl font-bold tracking-tight text-white">Почему Napoli Express?</h2>
+                        <p class="text-gray-400 mt-2">Делаем всё на совесть, как для лучших друзей</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                        <div class="home-features__item bg-pizzaCard p-8 rounded border border-gray-800">
+                            <div class="w-12 h-12 bg-pizzaRed/10 text-pizzaRed rounded flex items-center justify-center text-2xl font-bold mb-4">🪵</div>
+                            <h3 class="text-xl font-bold text-white mb-2">Дровяная печь</h3>
+                            <p class="text-gray-400">Выпекаем при 450°C для той самой фирменной хрустящей корочки с легким дымком.</p>
+                        </div>
+                        <div class="home-features__item bg-pizzaCard p-8 rounded border border-gray-800">
+                            <div class="w-12 h-12 bg-pizzaRed/10 text-pizzaRed rounded flex items-center justify-center text-2xl font-bold mb-4">⚡</div>
+                            <h3 class="text-xl font-bold text-white mb-2">Быстрая доставка</h3>
+                            <p class="text-gray-400">Специальные фирменные термосумки сохраняют пиццу обжигающе горячей.</p>
+                        </div>
+                        <div class="home-features__item bg-pizzaCard p-8 rounded border border-gray-800">
+                            <div class="w-12 h-12 bg-pizzaRed/10 text-pizzaRed rounded flex items-center justify-center text-2xl font-bold mb-4">🧀</div>
+                            <h3 class="text-xl font-bold text-white mb-2">Премиум продукты</h3>
+                            <p class="text-gray-400">Используем настоящий итальянский сыр моцарелла и свежие фермерские овощи.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <img src="images/Owen 1.jpg" class="rounded h-64 w-full object-cover border border-gray-800 shadow-lg">
+                        <img src="images/Delivery.jpg" class="rounded h-64 w-full object-cover border border-gray-800 shadow-lg">
+                        <img src="images/products.jpg" class="rounded h-64 w-full object-cover border border-gray-800 shadow-lg">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. МЕНЮ -->
+            <section id="page-menu" class="page-section menu-section hidden py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <h1 class="text-4xl font-extrabold text-white">Фирменное Меню</h1>
+                        <p class="text-gray-400 mt-2">Большой выбор пиццы, сытных снеков и освежающих напитков по отличным ценам</p>
+                    </div>
+
+                    <!-- Пиццы (9 штук) -->
+                    <h3 class="text-2xl font-bold text-white mb-6 border-l-4 border-pizzaRed pl-3">Настоящая итальянская пицца</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                        <!-- Пицца 1 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=600&q=80" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Пепперони Классик</h4>
+                                        <span class="text-pizzaGold font-bold">75 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Пикантная колбаса пепперони, двойной моцарелла, фирменный томатный соус.</p>
+                                </div>
+                                <button onclick="addToCart('Пепперони Классик', 75000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 2 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Маргарита Ди Сталло</h4>
+                                        <span class="text-pizzaGold font-bold">60 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Свежие томаты, моцарелла буффало, ароматный базилик и оливковое масло.</p>
+                                </div>
+                                <button onclick="addToCart('Маргарита Ди Сталло', 60000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 3 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=600&q=80" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Четыре Сыра</h4>
+                                        <span class="text-pizzaGold font-bold">85 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Моцарелла, горгонзола, пармезан, эмменталь и нежный сливочный соус.</p>
+                                </div>
+                                <button onclick="addToCart('Четыре Сыра', 85000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 4 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Барбекю с цыпленком</h4>
+                                        <span class="text-pizzaGold font-bold">80 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Куриное филе, соус барбекю, красный лук, моцарелла, болгарский перец.</p>
+                                </div>
+                                <button onclick="addToCart('Барбекю с цыпленком', 80000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 5 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Мясной Деликатес</h4>
+                                        <span class="text-pizzaGold font-bold">95 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Ветчина, пепперони, охотничьи колбаски, бекон и фирменный томатный соус.</p>
+                                </div>
+                                <button onclick="addToCart('Мясной Деликатес', 95000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 6 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?auto=format&fit=crop&w=600&q=80" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Грибной Джунгли</h4>
+                                        <span class="text-pizzaGold font-bold">70 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Свежие шампиньоны, белый грибной соус, моцарелла, трюфельное масло.</p>
+                                </div>
+                                <button onclick="addToCart('Грибной Джунгли', 70000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 7 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="images/ananas.avif" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Гавайская с ананасами</h4>
+                                        <span class="text-pizzaGold font-bold">72 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Нежное куриное филе, сочные кусочки ананаса, сыр моцарелла, сливочный соус.</p>
+                                </div>
+                                <button onclick="addToCart('Гавайская с ананасами', 72000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 8 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="images/OIP.webp" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Острая Диабола</h4>
+                                        <span class="text-pizzaGold font-bold">82 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Острые колбаски чоризо, халапеньо, перец чили, томатный соус и моцарелла.</p>
+                                </div>
+                                <button onclick="addToCart('Острая Диабола', 82000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                        <!-- Пицца 9 -->
+                        <div class="menu-card bg-pizzaCard rounded overflow-hidden border border-gray-800 shadow-xl flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1594007654729-407eedc4be65?auto=format&fit=crop&w=600&q=80" class="h-52 w-full object-cover">
+                            <div class="p-6 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-lg font-bold text-white">Фирменная Napoli</h4>
+                                        <span class="text-pizzaGold font-bold">99 000 сум</span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4">Секретный рецепт шефа: двойной сыр, тигровые креветки, сливочный песто.</p>
+                                </div>
+                                <button onclick="addToCart('Фирменная Napoli', 99000)" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-semibold py-2.5 rounded transition active:scale-95">В корзину</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- СЕКЦИЯ СНЕКОВ С КАРУСЕЛЬЮ -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-bold text-white mb-6">Закуски</h3>
+                        <div class="swiper snack-swiper w-full overflow-hidden px-2 py-4">
+                            <div class="swiper-wrapper">
+                                <!-- Снек 1 -->
+                                <div class="swiper-slide h-auto">
+                                    <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                        <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=400&q=80" alt="Картофель фри" class="rounded h-40 w-full object-cover mb-4">
+                                        <h4 class="font-bold text-white text-base mb-1">Картофель Фри</h4>
+                                        <p class="text-gray-400 text-xs mb-4 flex-grow">Золотистый хрустящий картофель с солью.</p>
+                                        <div class="flex justify-between items-center mt-auto">
+                                            <span class="text-pizzaGold font-extrabold">25 000 сум</span>
+                                            <button onclick="addToCart('Картофель Фри', 25000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Снек 2 -->
+                                <div class="swiper-slide h-auto">
+                                    <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                        <img src="https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=400&q=80" alt="Куриные наггетсы" class="rounded h-40 w-full object-cover mb-4">
+                                        <h4 class="font-bold text-white text-base mb-1">Куриные Наггетсы</h4>
+                                        <p class="text-gray-400 text-xs mb-4 flex-grow">Острые Наггетсы в фирменном соусе.</p>
+                                        <div class="flex justify-between items-center mt-auto">
+                                            <span class="text-pizzaGold font-extrabold">45 000 сум</span>
+                                            <button onclick="addToCart('Куриные Наггетсы BBQ', 45000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Снек 3 -->
+                                <div class="swiper-slide h-auto">
+                                    <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80" alt="Салат с Гренниками" class="rounded h-40 w-full object-cover mb-4">
+                                        <h4 class="font-bold text-white text-base mb-1">Салат с Гренниками</h4>
+                                        <p class="text-gray-400 text-xs mb-4 flex-grow">Вкусный салат с насыщенным ароматом.</p>
+                                        <div class="flex justify-between items-center mt-auto">
+                                            <span class="text-pizzaGold font-extrabold">20 000 сум</span>
+                                            <button onclick="addToCart('Салат с Гренниками', 20000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Снек 4 -->
+                                <div class="swiper-slide h-auto">
+                                    <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                        <img src="images/onion circles.webp" alt="Луковые кольца" class="rounded h-40 w-full object-cover mb-4">
+                                        <h4 class="font-bold text-white text-base mb-1">Луковые Кольца</h4>
+                                        <p class="text-gray-400 text-xs mb-4 flex-grow">Нежные луковые кольца в хрустящем кляре.</p>
+                                        <div class="flex justify-between items-center mt-auto">
+                                            <span class="text-pizzaGold font-extrabold">28 000 сум</span>
+                                            <button onclick="addToCart('Луковые Кольца', 28000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Снек 5 -->
+                                <div class="swiper-slide h-auto">
+                                    <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                        <img src="images/cheese stick.webp" alt="Сырные палочки" class="rounded h-40 w-full object-cover mb-4">
+                                        <h4 class="font-bold text-white text-base mb-1">Сырные Палочки</h4>
+                                        <p class="text-gray-400 text-xs mb-4 flex-grow">Тянущаяся моцарелла в золотистой корочке с соусом.</p>
+                                        <div class="flex justify-between items-center mt-auto">
+                                            <span class="text-pizzaGold font-extrabold">40 000 сум</span>
+                                            <button onclick="addToCart('Сырные Палочки', 40000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-button-next text-pizzaRed"></div>
+                            <div class="swiper-button-prev text-pizzaRed"></div>
+                        </div>
+                    </div>
+
+                    <!-- НАПИТКИ -->
+                    <h3 class="text-2xl font-bold text-white mb-6">Напитки</h3>
+                    <div class="swiper snack-swiper w-full overflow-hidden px-2 py-4">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide h-auto">
+                                <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                    <img src="images/кола.jpg" alt="Кока кола" class="rounded h-40 w-full object-cover mb-4">
+                                    <h4 class="font-bold text-white text-base mb-1">Кока кола 1,5л</h4>
+                                    <div class="flex justify-between items-center mt-auto">
+                                        <span class="text-pizzaGold font-extrabold">25 000 сум</span>
+                                        <button onclick="addToCart('Кока кола 1,5л', 25000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide h-auto">
+                                <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                    <img src="images/спрайт.webp" alt="Спрайт" class="rounded h-40 w-full object-cover mb-4">
+                                    <h4 class="font-bold text-white text-base mb-1">Спрайт 1,5л</h4>
+                                    <div class="flex justify-between items-center mt-auto">
+                                        <span class="text-pizzaGold font-extrabold">25 000 сум</span>
+                                        <button onclick="addToCart('Спрайт 1,5л', 25000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide h-auto">
+                                <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                    <img src="images/фаньа.png" alt="Фанта" class="rounded h-40 w-full object-cover mb-4">
+                                    <h4 class="font-bold text-white text-base mb-1">Фанта 1,5л</h4>
+                                    <div class="flex justify-between items-center mt-auto">
+                                        <span class="text-pizzaGold font-extrabold">25 000 сум</span>
+                                        <button onclick="addToCart('Фанта 1,5л', 25000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide h-auto">
+                                <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                    <img src="images/пепси.jpg" alt="Пепси" class="rounded h-40 w-full object-cover mb-4">
+                                    <h4 class="font-bold text-white text-base mb-1">Пепси 1,5л</h4>
+                                    <div class="flex justify-between items-center mt-auto">
+                                        <span class="text-pizzaGold font-extrabold">25 000 сум</span>
+                                        <button onclick="addToCart('Пепси 1,5л', 25000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide h-auto">
+                                <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                    <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80" alt="Милкшейк" class="rounded h-40 w-full object-cover mb-4">
+                                    <h4 class="font-bold text-white text-base mb-1">Милкшейк</h4>
+                                    <div class="flex justify-between items-center mt-auto">
+                                        <span class="text-pizzaGold font-extrabold">35 000 сум</span>
+                                        <button onclick="addToCart('Милкшейк', 35000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide h-auto">
+                                <div class="bg-pizzaCard p-5 rounded border border-gray-800 flex flex-col h-full">
+                                    <img src="images/латте.jpg" alt="Латте" class="rounded h-40 w-full object-cover mb-4">
+                                    <h4 class="font-bold text-white text-base mb-1">Латте</h4>
+                                    <div class="flex justify-between items-center mt-auto">
+                                        <span class="text-pizzaGold font-extrabold">35 000 сум</span>
+                                        <button onclick="addToCart('Латте', 35000)" class="bg-pizzaRed hover:bg-red-700 text-white px-4 py-2 rounded text-xs font-bold transition">В корзину</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-button-next text-pizzaRed"></div>
+                        <div class="swiper-button-prev text-pizzaRed"></div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 3. О НАС -->
+            <section id="page-main-about" class="page-section hidden abo    ut-section">        
+                <div class="about-hero relative py-32 border-b border-gray-800 overflow-hidden">
+        <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover">
+            <source src="images/watermarked_preview (1).mp4" type="video/mp4">
+        </video>
+        <div class="about-hero__overlay absolute inset-0 bg-black/60"></div>
+        <div class="about-hero__content relative z-10 max-w-4xl mx-auto px-4 text-center">
+                        <span class="text-pizzaRed font-bold text-sm tracking-wider uppercase bg-pizzaRed/10 px-3.5 py-1.5 rounded border border-pizzaRed/20">О нашей пиццерии</span>
+                        <h1 class="about-hero__title text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6">Создаем вкус настоящей Италии с 2018 года</h1>
+                        <p class="about-hero__desc text-gray-200 text-lg mb-8 leading-relaxed max-w-3xl mx-auto">Napoli Express родилась из искренней страсти к традиционной неаполитанской кухне. Мы импортируем специальную муку и даем тесту вызревать ровно 48 часов для идеальной текстуры.</p>
+                        
+                        <div class="about-hero__stats grid grid-cols-3 gap-6 pt-8 border-t border-gray-400/30 max-w-2xl mx-auto">
+                            <div class="about-hero__stat">
+                                <div class="text-4xl font-extrabold text-pizzaGold">8 лет</div>
+                                <div class="text-gray-300 text-sm mt-1">На рынке</div>
+                            </div>
+                            <div class="about-hero__stat">
+                                <div class="text-4xl font-extrabold text-pizzaGold">30k+</div>
+                                <div class="text-gray-300 text-sm mt-1">Довольных клиентов</div>
+                            </div>
+                            <div class="about-hero__stat">
+                                <div class="text-4xl font-extrabold text-pizzaGold">100%</div>
+                                <div class="text-gray-300 text-sm mt-1">Качество</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+                    <div class="about-history grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="about-history__text space-y-6">
+                            <h2 class="text-3xl font-bold text-white">Больше, чем просто еда</h2>
+                            <p class="text-gray-400 leading-relaxed">В 2018 году мы открыли двери Napoli Express с одной простой целью: показать нашему городу, какой должна быть настоящая пицца. Мы не признаем компромиссов в качестве.</p>
+                            <p class="text-gray-400 leading-relaxed">Каждое утро наши шефы лично отбирают свежие фермерские томаты и зелень. Сыр моцарелла доставляется нам дважды в неделю, чтобы сохранить свою нежную сливочную текстуру. А сердце нашей кухни — это массивная дровяная печь, собранная вручную мастерами своего дела. Температура внутри достигает 450 градусов, поэтому пицца выпекается всего за 90 секунд, приобретая тот самый фирменный «леопардовый» узор на хрустящих бортиках.</p>
+                        </div>
+                        <div class="about-history__images grid grid-cols-2 gap-4">
+                            <img src="images/pizza-napoli-1955.jpg" alt="Свежие ингредиенты" class="about-history__img rounded border border-gray-800 object-cover w-full h-56 mt-8 shadow-lg">
+                            <img src="images/пицца2.webp" alt="Пицца в печи" class="about-history__img rounded border border-gray-800 object-cover w-full h-56 shadow-lg">
+                        </div>
+                    </div>
+
+                    <div class="about-process bg-pizzaCard p-8 rounded border border-gray-800">
+                        <h3 class="about-process__title text-2xl font-bold text-white mb-8 text-center">Секреты нашего производства</h3>
+                        <div class="about-process__grid grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="about-process__step">
+                                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80" class="about-process__img h-48 w-full object-cover rounded mb-4 border border-gray-700">
+                                <h4 class="font-bold text-white">1. Замес теста</h4>
+                                <p class="text-gray-400 text-sm">Только живая закваска и итальянская мука высшего сорта.</p>
+                            </div>
+                            <div class="about-process__step">
+                                <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=500&q=80" class="about-process__img h-48 w-full object-cover rounded mb-4 border border-gray-700">
+                                <h4 class="font-bold text-white">2. Свежие начинки</h4>
+                                <p class="text-gray-400 text-sm">Никаких заготовок — нарезаем овощи и сыр перед каждой выпечкой.</p>
+                            </div>
+                            <div class="about-process__step">
+                                <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=500&q=80" class="about-process__img h-48 w-full object-cover rounded mb-4 border border-gray-700">
+                                <h4 class="font-bold text-white">3. Выпечка в печи</h4>
+                                <p class="text-gray-400 text-sm">Жар живого огня на дровах доводит пиццу до идеала за считанные минуты.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="about-branches bg-pizzaCard p-8 rounded border border-gray-800">
+                        <h3 class="about-branches__title text-2xl font-bold text-white mb-6 text-center">Наша география: от Неаполя до Ташкента</h3>
+                        <div class="about-branches__grid grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="about-branches__card bg-gray-900 p-6 rounded border border-gray-800 space-y-3">
+                                <div class="text-pizzaRed font-extrabold text-lg">🇮🇹 Неаполь, Италия</div>
+                                <h4 class="text-xl font-bold text-white">Исторические истоки</h4>
+                                <p class="text-gray-400 text-sm leading-relaxed">Именно на солнечных улочках Неаполя зарождались наши рецепты, отбирались лучшие сорта томатов и закладывались традиции настоящего ремесленного теста на закваске.</p>
+                        </div>
+                        <div class="about-branches__card bg-gray-900 p-6 rounded border border-gray-800 space-y-3">
+                            <div class="text-pizzaGold font-extrabold text-lg">🇺🇿 Ташкент, Узбекистан</div>
+                            <h4 class="text-xl font-bold text-white">Главный филиал и доставка</h4>
+                            <p class="text-gray-400 text-sm leading-relaxed">Здесь мы построили полноценную пиццерию с аутентичной дровяной печью, откуда каждый день отправляем горячую, хрустящую пиццу прямо к вашему порогу.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-gallery">
+                    <h3 class="text-2xl font-bold text-white mb-6 text-center">Атмосфера Napoli Express</h3>
+                    <div class="about-gallery__grid grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <img src="images/pizza-napoli-1955.jpg" alt="Интерьер" class="about-gallery__img rounded border border-gray-800 object-cover w-full h-40 shadow-md">
+                        <img src="https://images.unsplash.com/photo-1588315029754-2dd089d39a1a?auto=format&fit=crop&w=400&q=80" alt="Шеф-повар" class="about-gallery__img rounded border border-gray-800 object-cover w-full h-40 shadow-md">
+                        <img src="https://images.unsplash.com/photo-1571997478779-2adcbbe9ab2f?auto=format&fit=crop&w=400&q=80" alt="Кухня" class="about-gallery__img rounded border border-gray-800 object-cover w-full h-40 shadow-md">
+                        <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=400&q=80" alt="Детали" class="about-gallery__img rounded border border-gray-800 object-cover w-full h-40 shadow-md">
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. ДОСТАВКА -->
+        <section id="page-delivery" class="page-section delivery-section hidden py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <h1 class="text-4xl font-extrabold text-white">Условия Доставки</h1>
+                    <p class="text-gray-400 mt-2">Быстро, бережно и точно в срок по всему городу</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                    <div class="bg-pizzaCard p-8 rounded border border-gray-800">
+                        <div class="text-2xl font-bold text-pizzaGold mb-2">01. Скорость</div>
+                        <p class="text-gray-400">Доставляем заказы в среднем за 30–45 минут благодаря собственному автопарку курьеров.</p>
+                    </div>
+                    <div class="bg-pizzaCard p-8 rounded border border-gray-800">
+                        <div class="text-2xl font-bold text-pizzaGold mb-2">02. Бесплатно</div>
+                        <p class="text-gray-400">При заказе на сумму от 100 000 сум доставка по всему городу полностью за наш счет.</p>
+                    </div>
+                    <div class="bg-pizzaCard p-8 rounded border border-gray-800">
+                        <div class="text-2xl font-bold text-pizzaGold mb-2">03. Сохранность</div>
+                        <p class="text-gray-400">Специальные профессиональные термобоксы поддерживают высокую температуру в пути.</p>
+                    </div>
+                </div>
+
+
+
+                <section class="flex flex-col lg:flex-row items-center justify-between bg-[#1a1716] p-8 lg:p-12 gap-8 rounded-2xl">
+    <!-- Текстовая часть -->
+    <div class="max-w-xl">
+        <h2 class="text-2xl lg:text-3xl font-bold text-white mb-4">
+            Горячая еда у вас дома уже через полчаса
+        </h2>
+        <p class="text-gray-300 text-sm lg:text-base leading-relaxed">
+            Мы следим за тем, чтобы курьеры приезжали вовремя. Если доставка задержится больше чем на 55 минут — дарим промокод на бесплатную среднюю пиццу!
+        </p>
+    </div>
+
+               <div class="w-full lg:w-1/2 overflow-hidden rounded-lg shadow-lg">
+        <video autoplay muted loop playsinline class="w-full h-auto object-cover rounded-lg">
+            <source src="images/watermarked_preview.mp4" type="video/mp4">
+            Ваш браузер не поддерживает видео.
+        </video>
+    </div>
+            </div>
+        </section>
+
+        <!-- 5. КОНТАКТЫ И КАРТА -->
+        <section id="page-contacts" class="page-section contacts-section hidden py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <h1 class="text-4xl font-extrabold text-white">Контакты и Карта</h1>
+                    <p class="text-gray-400 mt-2">Ждем вас в пиццерии или привезем заказ на дом</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-6 bg-pizzaCard p-8 rounded border border-gray-800">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Адрес пиццерии:</h3>
+                            <p class="text-gray-400 mt-1">г. Ташкент, ул. Амира Темура, 45</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Телефон службы заказов:</h3>
+                            <p class="text-pizzaGold font-semibold mt-1">+998 (90) 123-45-67</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Время работы:</h3>
+                            <p class="text-gray-400 mt-1">Ежедневно с 10:00 до 23:00 без перерывов и выходных</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Электронная почта:</h3>
+                            <p class="text-gray-400 mt-1">order@napoliexpress.uz</p>
+                        </div>
+                        <div class="pt-4 border-t border-gray-800">
+                            <span class="text-sm text-gray-400">Мы в социальных сетях:</span>
+                            <div class="flex space-x-4 mt-2">
+                                <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-pizzaRed text-white rounded flex items-center justify-center transition">📱</a>
+                                <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-pizzaRed text-white rounded flex items-center justify-center transition">📷</a>
+                                <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-pizzaRed text-white rounded flex items-center justify-center transition">💬</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Интерактивная карта -->
+                    <div class="h-[420px] rounded overflow-hidden border border-gray-800 shadow-2xl relative">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2996.362241777265!2d69.2787!3d41.3111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDHCsDE4JzQwLjAiTiA2OWfCsDE2JzQzLjQiRQ!5e0!3m2!1sru!2suz!4v1620000000000!5m2!1sru!2suz" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0; filter: invert(90%) hue-rotate(180deg);" 
+                            allowfullscreen="" 
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer class="footer bg-gray-950 border-t border-gray-800 py-12 text-gray-400 text-sm">
+        <div class="footer__container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            <div class="space-y-4">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchPage('home')">
+                    <div class="w-9 h-9 bg-pizzaRed rounded flex items-center justify-center font-extrabold text-xl shadow-lg">🍕</div>
+                    <span class="text-xl font-extrabold tracking-wider text-white">NAPOLI <span class="text-pizzaRed">EXPRESS</span></span>
+                </div>
+                <p class="text-xs text-gray-500">Настоящая итальянская пицца из дровяной печи с быстрой доставкой на дом и в офис.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3">Навигация</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><button onclick="switchPage('home')" class="hover:text-white transition">Главная</button></li>
+                    <li><button onclick="switchPage('menu')" class="hover:text-white transition">Меню</button></li>
+                    <li><button onclick="switchPage('about')" class="hover:text-white transition">О нас</button></li>
+                    <li><button onclick="switchPage('delivery')" class="hover:text-white transition">Доставка</button></li>
+                    <li><button onclick="switchPage('contacts')" class="hover:text-white transition">Контакты</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3">Контакты</h4>
+                <p class="text-xs mb-1">г. Ташкент, ул. Амира Темура, 45</p>
+                <p class="text-xs text-pizzaGold font-semibold mb-1">+998 (90) 123-45-67</p>
+                <p class="text-xs">Ежедневно: 10:00 — 23:00</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3">Рассылка</h4>
+                <p class="text-xs text-gray-500 mb-3">Подпишитесь и получайте секретные промокоды со скидками.</p>
+                <div class="flex">
+                    <input type="email" placeholder="Ваш email" class="bg-gray-900 border border-gray-800 rounded-l px-3 py-2 text-xs text-white focus:outline-none focus:border-pizzaRed w-full">
+                    <button onclick="alert('Спасибо за подписку!')" class="bg-pizzaRed hover:bg-red-700 text-white px-4 rounded-r text-xs font-bold transition">OK</button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-gray-900 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-600">
+            <p>&copy; 2026 Napoli Express. Все права защищены.</p>
+            <p class="mt-2 sm:mt-0">Сделано с любовью к итальянской кухне ❤️</p>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО КОРЗИНЫ С ПОИСКОМ -->
+    <div id="cart-modal" class="cart-modal fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="cart-modal__content bg-pizzaCard border border-gray-800 rounded w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <!-- Шапка модалки -->
+            <div class="p-6 border-b border-gray-800 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                    <span>🛒 Ваша корзина</span>
+                </h3>
+                <button onclick="closeCart()" class="text-gray-400 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+            
+            <!-- Поиск по меню внутри корзины -->
+            <div class="px-6 pt-4">
+                <input type="text" id="cart-search-input" oninput="filterCartSearch()" placeholder="🔍 Найти товар (например: наггетсы, кола...)" class="w-full bg-gray-900 border border-gray-800 text-white text-sm rounded px-4 py-2.5 focus:outline-none focus:border-pizzaRed transition">
+            </div>
+
+            <!-- Список товаров (Корзина + Каталог для добавления) -->
+            <div id="cart-items-container" class="p-6 overflow-y-auto flex-grow space-y-4">
+                <p class="text-gray-500 text-center py-8">Ваша корзина пока пуста</p>
+            </div>
+
+            <!-- Итог и оформление -->
+            <div class="p-6 border-t border-gray-800 bg-gray-950">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-400">Итого к оплате:</span>
+                    <span id="cart-total-price" class="text-2xl font-extrabold text-pizzaGold">0 сум</span>
+                </div>
+                <button onclick="checkout()" id="checkout-btn" class="w-full bg-pizzaRed hover:bg-red-700 text-white font-bold py-3.5 rounded transition shadow-lg shadow-pizzaRed/20 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Оформить заказ
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+
+  <!-- СКРИПТЫ УПРАВЛЕНИЯ САЙТОМ И КОРЗИНОЙ -->
+    <script>
+            // Полная база всех товаров ресторана для быстрого поиска прямо в корзине
+        const fullMenuCatalog = [
+            { name: "Пепперони Классик", price: 75000 },
+            { name: "Маргарита Ди Сталло", price: 60000 },
+            { name: "Четыре Сыра", price: 85000 },
+            { name: "Барбекю с цыпленком", price: 80000 },
+            { name: "Мясной Деликатес", price: 95000 },
+            { name: "Грибной Джунгли", price: 70000 },
+            { name: "Гавайская с ананасами", price: 72000 },
+            { name: "Острая Диабола", price: 82000 },
+            { name: "Фирменная Napoli", price: 99000 },
+            { name: "Картофель Фри", price: 25000 },
+            { name: "Куриные Наггетсы BBQ", price: 45000 },
+            { name: "Салат с Гренниками", price: 20000 },
+            { name: "Луковые Кольца", price: 28000 },
+            { name: "Сырные Палочки", price: 40000 },
+            { name: "Кока кола 1,5л", price: 25000 },
+            { name: "Спрайт 1,5л", price: 25000 },
+            { name: "Фанта 1,5л", price: 25000 },
+            { name: "Пепси 1,5л", price: 25000 },
+            { name: "Милкшейк", price: 35000 },
+            { name: "Латте", price: 35000 }
+        ];
+
+        // Переключение страниц (SPA-логика)
+        function switchPage(pageId) {
+            if (pageId === 'about') pageId = 'main-about';
+
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Подсветка кнопок меню
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-pizzaGold', 'bg-gray-800/80');
+                btn.classList.add('text-gray-300', 'hover:text-white', 'hover:bg-gray-800/40');
+            });
+
+            const activeBtn = document.getElementById('nav-' + (pageId === 'main-about' ? 'about' : pageId));
+            if (activeBtn) {
+                activeBtn.classList.remove('text-gray-300', 'hover:text-white', 'hover:bg-gray-800/40');
+                activeBtn.classList.add('text-pizzaGold', 'bg-gray-800/80');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Состояние корзины
+        let cart = [];
+
+        function addToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            updateCartUI();
+            
+            const badge = document.getElementById('cart-badge');
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 200);
+        }
+
+        function removeFromCart(name) {
+            cart = cart.filter(item => item.name !== name);
+            updateCartUI();
+        }
+
+        function changeQuantity(name, delta) {
+            const item = cart.find(item => item.name === name);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(name);
+                } else {
+                    updateCartUI();
+                }
+            }
+        }
+
+        function filterCartSearch() {
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge');
+            const totalPriceEl = document.getElementById('cart-total-price');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const searchInput = document.getElementById('cart-search-input');
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            let totalCount = 0;
+            let totalPrice = 0;
+
+            cart.forEach(item => {
+                totalCount += item.quantity;
+                totalPrice += item.price * item.quantity;
+            });
+
+            container.innerHTML = '';
+
+            // Если ничего не ищут, показываем обычную корзину
+            if (query === '') {
+                if (cart.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-center py-4">Ваша корзина пока пуста</p>';
+                    badge.classList.add('hidden');
+                    checkoutBtn.disabled = true;
+                } else {
+                    cart.forEach(item => {
+                        const itemEl = document.createElement('div');
+                        itemEl.className = 'flex justify-between items-center bg-gray-900 p-3.5 rounded border border-gray-800';
+                        itemEl.innerHTML = `
+                            <div class="space-y-1">
+                                <h4 class="font-bold text-white text-sm">${item.name}</h4>
+                                <span class="text-pizzaGold text-xs font-semibold">${item.price.toLocaleString()} сум</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="flex items-center space-x-2 bg-gray-800 px-2 py-1 rounded">
+                                    <button onclick="changeQuantity('${item.name}', -1)" class="text-gray-400 hover:text-white px-1 font-bold">-</button>
+                                    <span class="text-white text-sm font-bold">${item.quantity}</span>
+                                    <button onclick="changeQuantity('${item.name}', 1)" class="text-gray-400 hover:text-white px-1 font-bold">+</button>
+                                </div>
+                                <button onclick="removeFromCart('${item.name}')" class="text-gray-500 hover:text-pizzaRed text-sm font-bold">🗑️</button>
+                            </div>
+                        `;
+                        container.appendChild(itemEl);
+                    });
+
+                    badge.textContent = totalCount;
+                    badge.classList.remove('hidden');
+                    checkoutBtn.disabled = false;
+                }
+            } else {
+                // Если в строке поиска что-то введено — ищем по всему каталогу меню
+                const filteredResults = fullMenuCatalog.filter(p => p.name.toLowerCase().includes(query));
+
+                if (filteredResults.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-center py-6">Ничего не найдено по вашему запросу</p>';
+                } else {
+                    const titleEl = document.createElement('div');
+                    titleEl.className = 'text-xs text-pizzaGold font-bold uppercase tracking-wider mb-2';
+                    titleEl.textContent = 'Результаты поиска:';
+                    container.appendChild(titleEl);
+
+                    filteredResults.forEach(prod => {
+                        const inCartItem = cart.find(i => i.name === prod.name);
+                        const qty = inCartItem ? inCartItem.quantity : 0;
+
+                        const searchItemEl = document.createElement('div');
+                        searchItemEl.className = 'flex justify-between items-center bg-gray-900 p-3.5 rounded border border-gray-800';
+                        searchItemEl.innerHTML = `
+                            <div class="space-y-1">
+                                <h4 class="font-bold text-white text-sm">${prod.name}</h4>
+                                <span class="text-pizzaGold text-xs font-semibold">${prod.price.toLocaleString()} сум</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                ${qty > 0 ? `
+                                    <div class="flex items-center space-x-2 bg-gray-800 px-2 py-1 rounded">
+                                        <button onclick="changeQuantity('${prod.name}', -1)" class="text-gray-400 hover:text-white px-1 font-bold">-</button>
+                                        <span class="text-white text-sm font-bold">${qty}</span>
+                                        <button onclick="changeQuantity('${prod.name}', 1)" class="text-gray-400 hover:text-white px-1 font-bold">+</button>
+                                    </div>
+                                ` : `
+                                    <button onclick="addToCart('${prod.name}', ${prod.price})" class="bg-pizzaRed hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded transition">Добавить</button>
+                                `}
+                            </div>
+                        `;
+                        container.appendChild(searchItemEl);
+                    });
+                }
+
+                if (cart.length > 0) {
+                    badge.textContent = totalCount;
+                    badge.classList.remove('hidden');
+                    checkoutBtn.disabled = false;
+                } else {
+                    badge.classList.add('hidden');
+                    checkoutBtn.disabled = true;
+                }
+            }
+
+            totalPriceEl.textContent = totalPrice.toLocaleString() + ' сум';
+            updateMenuButtons();
+        }
+
+        // Динамическое переключение кнопок в самом основном меню
+        function updateMenuButtons() {
+            document.querySelectorAll('#page-menu h4').forEach(h4 => {
+                const name = h4.innerText.trim();
+                const cardInner = h4.closest('.p-6, .p-5, .menu-card');
+                if (!cardInner) return;
+
+                let actionContainer = cardInner.querySelector('.action-container');
+                if (!actionContainer) {
+                    const oldBtn = cardInner.querySelector('button');
+                    if (!oldBtn) return;
+                    actionContainer = document.createElement('div');
+                    actionContainer.className = 'action-container w-full mt-auto';
+                    oldBtn.parentNode.insertBefore(actionContainer, oldBtn);
+                    actionContainer.appendChild(oldBtn);
+                    actionContainer.dataset.originalBtn = oldBtn.outerHTML;
+                }
+
+                const item = cart.find(i => i.name === name);
+
+                if (item) {
+                    actionContainer.innerHTML = `
+                        <div class="flex items-center justify-between bg-gray-900 border border-pizzaRed/50 rounded p-1.5 w-full mt-2 transition">
+                            <button onclick="changeQuantity('${name}', -1)" class="w-10 h-10 flex items-center justify-center bg-gray-800 hover:bg-gray-700 text-white rounded font-bold transition active:scale-95">-</button>
+                            <span class="text-white font-bold text-lg">${item.quantity}</span>
+                            <button onclick="changeQuantity('${name}', 1)" class="w-10 h-10 flex items-center justify-center bg-pizzaRed hover:bg-red-700 text-white rounded font-bold transition active:scale-95">+</button>
+                        </div>
+                    `;
+                } else {
+                    actionContainer.innerHTML = actionContainer.dataset.originalBtn;
+                }
+            });
+        }
+
+        function openCart() {
+            document.getElementById('cart-modal').classList.remove('hidden');
+            const searchInput = document.getElementById('cart-search-input');
+            if (searchInput) {
+                searchInput.value = '';
+            }
+            updateCartUI();
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function checkout() {
+            alert('Спасибо за заказ! Оператор свяжется с вами в течение 3 минут для подтверждения.');
+            cart = [];
+            updateCartUI();
+            closeCart();
+        }
+
+        // Закрытие модалки по клику вне её области
+        window.onclick = function(event) {
+            const modal = document.getElementById('cart-modal');
+            if (event.target === modal) {
+                closeCart();
+            }
+        }
+
+        // Наблюдатель для появления элементов
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('is-visible');
+                    }, 500);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { 
+            root: null, 
+            rootMargin: '0px 0px -150px 0px', 
+            threshold: 0.1 
+        });
+
+        document.querySelectorAll('.bg-pizzaCard, .about-history, .about-gallery__img').forEach(el => {
+            el.classList.add('reveal-on-scroll');
+            observer.observe(el);
+        });
+
+        const snackSwiper = new Swiper('.snack-swiper', {
+            slidesPerView: 1,
+            spaceBetween: 20,
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            breakpoints: {
+                640: { slidesPerView: 2 },
+                768: { slidesPerView: 3 },
+                1024: { slidesPerView: 4 }
+            },
+            loop: true
+        });
+
+
+
+
+
+
+
+
+        function checkout() {
+            closeCart();
+            Swal.fire({
+                title: 'Заказ успешно оформлен!',
+                text: 'Оператор свяжется с вами в течение 3 минут для подтверждения.',
+                icon: 'success',
+                confirmButtonText: 'Отлично',
+                background: '#111827',
+                color: '#ffffff',
+                confirmButtonColor: '#E11D48',
+                iconColor: '#D97706',
+                customClass: {
+                    popup: 'border border-gray-800 rounded-xl shadow-2xl'
+                }
+            });
+            cart = [];
+            updateCartUI();
+        }
+    </script>
+    
+</body>
+</html>
